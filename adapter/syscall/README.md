@@ -366,6 +366,16 @@ In this mode, the context `sc` associated with the user application program and 
 export FF_KERNEL_EVENT=1
 ```
 
+#### FF_PRELOAD_POLLING_MODE
+
+Whether to enable the `epoll` polling mode. If enabled, `epoll_wait` busy-polls the shared-memory context between the user application and the `fstack` instance instead of sleeping on a semaphore until `sem_post` wakes it up, which reduces RTT latency for latency-sensitive workloads at the cost of 100% CPU usage on the user application's core. It is disabled by default.
+
+Currently only F-Stack sockets are supported: it cannot be combined with `FF_KERNEL_EVENT` (the polling `epoll_wait` hook is only compiled when `FF_KERNEL_EVENT` is disabled), and it is mutually exclusive with `FF_USE_RING_IPC` (build error).
+
+```
+export FF_PRELOAD_POLLING_MODE=1
+```
+
 #### FF_USE_RING_IPC
 
 Whether to switch the IPC between `libff_syscall.so` and the `fstack` instance from the legacy semaphore-based shared-memory path to a lock-free DPDK SPSC `rte_ring`. Disabled by default.
